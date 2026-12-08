@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PDF citation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #14201a;
+      --ink-muted: #3d4a42;
+      --paper: #f3efe6;
+      --leaf-deep: #154d36;
+      --danger: #8b2e2e;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      color: var(--ink);
+      font-family: var(--font-body);
+      background: var(--paper);
+    }
+    header {
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid #c9c0ae;
+      background: #fffdf8;
+      flex-shrink: 0;
+    }
+    #title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--leaf-deep);
+    }
+    header .meta {
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+    header .err { color: var(--danger); font-weight: 500; }
+    #frame { flex: 1; border: 0; width: 100%; background: #5a564c; }
+    .fallback { padding: 1.25rem; }
+    .fallback a { color: var(--leaf-deep); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="title">PDF citation</div>
+    <div class="meta" id="meta">Loading…</div>
+  </header>
+  <iframe id="frame" title="PDF"></iframe>
+  <div class="fallback" id="fallback" hidden>
+    <p class="err" id="err"></p>
+    <p><a id="direct" href="#" target="_blank" rel="noopener">Open PDF directly</a></p>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const path = params.get("path") || "";
+    const page = Math.max(1, parseInt(params.get("page") || "1", 10));
+    const title = document.getElementById("title");
+    const meta = document.getElementById("meta");
+    const frame = document.getElementById("frame");
+    const fallback = document.getElementById("fallback");
+    const err = document.getElementById("err");
+    const direct = document.getElementById("direct");
+
+    if (!path) {
+      meta.className = "err";
+      meta.textContent = "Missing path query parameter";
+    } else {
+      const src = `/api/source?path=${encodeURIComponent(path)}#page=${page}`;
+      title.textContent = path;
+      meta.textContent = `page ${page}` + (params.get("bbox") ? " · bbox in metadata" : "");
+      direct.href = src;
+      frame.src = src;
+
+      fetch(`/api/source?path=${encodeURIComponent(path)}`, { method: "GET" })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.blob();
+        })
+        .then((blob) => {
+          if (!blob.size) throw new Error("Empty PDF");
+          meta.textContent = `page ${page} · ${blob.size} bytes`;
+        })
+        .catch((e) => {
+          frame.hidden = true;
+          fallback.hidden = false;
+          meta.className = "err";
+          meta.textContent = "Could not load PDF";
+          err.textContent = String(e.message || e);
+        });
+    }
+  </script>
+</body>
+</html>

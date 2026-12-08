@@ -1,0 +1,36 @@
+{
+  "appenders": {
+    "console": {
+      "type": "Console",
+      "name": "console",
+      "layout": {
+        "type": "PatternLayout",
+        "pattern": "%d{HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n"
+      }
+    },
+    "logstash": {
+      "type": "Socket",
+      "name": "logstash",
+      "host": "${LOGSTASH_HOST:-localhost}",
+      "port": 5044,
+      "protocol": "TCP",
+      "layout": {
+        "type": "JsonLayout",
+        "compact": true,
+        "eventEol": true
+      }
+    }
+  },
+  "loggers": {
+    "root": {
+      "level": "INFO",
+      "appenderRef": [
+        {"ref": "console"},
+        {"ref": "logstash"}
+      ]
+    },
+    "de.arbeitsagentur": {
+      "level": "DEBUG"
+    }
+  }
+}

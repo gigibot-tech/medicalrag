@@ -1,0 +1,12 @@
+data/
+.chroma/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+uv.lock
+*.egg-info/
+.DS_Store
+
+# nested repo with its own git history
+kafka-portfolio-project/ba-job_scraper/

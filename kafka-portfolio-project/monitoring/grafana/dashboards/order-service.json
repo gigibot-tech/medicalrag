@@ -1,0 +1,80 @@
+{
+  "id": null,
+  "uid": "order-service-dashboard",
+  "title": "Order Service – Kafka Metrics",
+  "timezone": "Europe/Berlin",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Orders Published (total)",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [{
+        "expr": "order_published_success_total",
+        "legendFormat": "Published"
+      }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{"color": "green"}] } } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Orders Consumed (total)",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [{
+        "expr": "sum(order_consumed_total)",
+        "legendFormat": "Consumed"
+      }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{"color": "blue"}] } } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Publish Failures",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "targets": [{
+        "expr": "order_published_failure_total",
+        "legendFormat": "Failures"
+      }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{"value": 0, "color": "green"}, {"value": 1, "color": "red"}] } } }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Orders per second",
+      "gridPos": { "x": 0, "y": 4, "w": 24, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(order_published_success_total[1m])",
+          "legendFormat": "Publish rate"
+        },
+        {
+          "expr": "rate(order_consumed_total[1m])",
+          "legendFormat": "Consume rate"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "JVM Heap Usage",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "jvm_memory_used_bytes{area=\"heap\"}",
+        "legendFormat": "Heap used"
+      }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "HTTP Request Rate (5xx)",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [{
+        "expr": "rate(http_server_requests_seconds_count{status=~\"5..\"}[1m])",
+        "legendFormat": "5xx / s"
+      }]
+    }
+  ]
+}
